@@ -125,6 +125,9 @@ VISITS = 'https://visitor-badge.laobi.icu/badge?page_id=SC136'
 INVITE = 'UVWjuAh'
 DISCORD = f'https://discord.com/api/v10/invites/{INVITE}?with_counts=true'
 GITHUB = 'https://api.github.com/users/SC136'
+REPOS = GITHUB + '/repos?type=owner&per_page=100&page='
+LANG_COLORS = {'JavaScript': '#f1e05a', 'HTML': '#e34c26', 'TypeScript': '#3178c6', 'Python': '#3572a5', 'CSS': '#7a5bb5',
+               'C++': '#f34b7d', 'Kotlin': '#a97bff', 'Rust': '#dea584', 'C': '#888888', 'Java': '#b07219'}
 
 
 def buttons():
@@ -235,7 +238,64 @@ def discord_card():
     print(f'discord card: {sub}')
 
 
+def stats_card():
+    """M3 GitHub stats card: four tiles and a bar of languages by repo count, from the public REST API."""
+    repos, page = [], 1
+    while True:
+        batch = json.loads(fetch(REPOS + str(page)))
+        repos += [r for r in batch if not r['fork']]
+        if len(batch) < 100:
+            break
+        page += 1
+    followers = int(json.loads(fetch(GITHUB))['followers'])
+    langs = {}
+    for r in repos:
+        if r['language']:
+            langs[r['language']] = langs.get(r['language'], 0) + 1
+    total = sum(langs.values())
+    top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
+    tiles = [(f"{len(repos):,}", 'repos'), (f"{sum(r['stargazers_count'] for r in repos):,}", 'stars'),
+             (f"{sum(r['forks_count'] for r in repos):,}", 'forks'), (f'{followers:,}', 'followers')]
+    W, pad, gap = 560, 24, 10
+    tw = (W - 2 * pad - 3 * gap) / 4
+    for theme, c in CHIP.items():
+        bg, tile, sub = ('#1e1b1b', '#2d292a', '#d0c3c5') if theme == 'dark' else ('#faf2f2', '#eee6e7', '#4d4446')
+        doc = Doc(W, 0, 'github stats: ' + ', '.join(f'{v} {k}' for v, k in tiles))
+        for i, (v, k) in enumerate(tiles):
+            x = pad + i * (tw + gap)
+            doc.body.append(f'<rect x="{x:.1f}" y="{pad}" width="{tw:.1f}" height="76" rx="20" fill="{tile}"/>')
+            doc.text(v, x + 18, pad + 38, 24.8, MED, INK[theme])
+            doc.text(k, x + 18, pad + 60, 12.8, REG, sub)
+        y = pad + 76 + 22
+        doc.text('LANGUAGES ACROSS MY REPOS', pad, y + 13, 12.8, MED, sub)
+        y += 26
+        x, seg = pad, W - 2 * pad
+        for n, (lang, cnt) in enumerate(top):
+            w = seg * cnt / total
+            doc.body.append(f'<rect x="{x:.1f}" y="{y}" width="{max(w - 3, 2):.1f}" height="10" rx="5" fill="{LANG_COLORS.get(lang, "#998e90")}"/>')
+            x += w
+        y += 10 + 18
+        x = pad
+        for lang, cnt in top:
+            label = f'{lang.lower()} {round(100 * cnt / total)}%'
+            lw = 16 + REG.layout(label, 13.76)[2] + 16
+            if x + lw > W - pad:
+                x, y = pad, y + 24
+            doc.body.append(f'<circle cx="{x + 4:.1f}" cy="{y + 6}" r="4" fill="{LANG_COLORS.get(lang, "#998e90")}"/>')
+            doc.text(label, x + 14, y + 10.5, 13.76, REG, sub)
+            x += lw
+        h = y + 22 + pad
+        doc.h = h
+        doc.body.insert(0, f'<rect width="{W}" height="{round(h)}" rx="28" fill="{bg}"/>')
+        doc.save('stats-card', theme)
+    print('stats card:', ', '.join(f'{v} {k}' for v, k in tiles), top)
+
+
 def counters():
+    try:
+        stats_card()
+    except Exception as e:  # keep the last card if the API is down
+        print(f'stats card: skipped ({e})', file=sys.stderr)
     try:
         discord_card()
     except Exception as e:  # keep the last card if Discord is down

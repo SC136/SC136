@@ -49,9 +49,7 @@
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="assets/m3/head-stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/m3/head-stats-light.svg"><img src="assets/m3/head-stats-dark.svg" alt="github stats"></picture></p>
 
 <p align="center">
-  <a href="https://github.com/SC136">
-    <img alt="SC136's GitHub stats" src="https://github-stats-alpha.vercel.app/api?username=SC136&cc=000&tc=fff&ic=fff&bc=000" height="150"/>
-  </a>
+  <a href="https://github.com/SC136"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/m3/stats-card-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/m3/stats-card-light.svg"><img src="assets/m3/stats-card-dark.svg" alt="SC136's GitHub stats"></picture></a>
 </p>
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="assets/m3/head-hangout-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/m3/head-hangout-light.svg"><img src="assets/m3/head-hangout-dark.svg" alt="come hang out"></picture></p>
