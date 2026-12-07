@@ -6,7 +6,7 @@
 Needs fonttools. Text is drawn as outlines because a README image cannot load fonts.
 Google Sans Flex: SIL OFL 1.1 (tools/m3/fonts/OFL.txt). Material Symbols: Apache 2.0.
 """
-import json, os, re, sys, urllib.request
+import base64, json, os, re, sys, urllib.request
 from xml.dom import minidom
 from xml.sax.saxutils import escape, quoteattr
 from fontTools.ttLib import TTFont
@@ -122,7 +122,8 @@ HEADS = [
 ]
 INK = {'dark': '#e8e1e1', 'light': '#1e1b1b'}
 VISITS = 'https://visitor-badge.laobi.icu/badge?page_id=SC136'
-DISCORD = 'https://img.shields.io/discord/594513706055106560.json'
+INVITE = 'UVWjuAh'
+DISCORD = f'https://discord.com/api/v10/invites/{INVITE}?with_counts=true'
 GITHUB = 'https://api.github.com/users/SC136'
 
 
@@ -180,11 +181,21 @@ def fetch(url):
         return r.read().decode()
 
 
+_invite = {}
+
+
+def invite():
+    """Discord's own invite data, fetched once per run."""
+    if not _invite:
+        _invite.update(json.loads(fetch(DISCORD)))
+    return _invite
+
+
 def live_counts():
     """Current numbers as text. A source that is down is left out, so its chip keeps the last image."""
     sources = {
         'visitors': lambda: format(int(re.findall(r'>(\d+)</text>', fetch(VISITS))[-1]), ','),
-        'discord': lambda: re.fullmatch(r'\d+ online', json.loads(fetch(DISCORD))['message']).group(),
+        'discord': lambda: f"{int(invite()['approximate_presence_count'])} online",
         'followers': lambda: format(int(json.loads(fetch(GITHUB))['followers']), ','),
     }
     out = {}
@@ -196,7 +207,39 @@ def live_counts():
     return out
 
 
+def discord_card():
+    """M3 invite card: server icon in a cookie shape, name, member and online counts, a join button."""
+    d = invite()
+    name, members, online = d['guild']['name'].lower(), int(d['approximate_member_count']), int(d['approximate_presence_count'])
+    with open(os.path.join(RES, 'shapes.json'), encoding='utf-8') as f:
+        cookie = json.load(f)['cookie12']
+    with open(os.path.join(RES, 'server-icon.png'), 'rb') as f:
+        icon = 'data:image/png;base64,' + base64.b64encode(f.read()).decode()
+    sub = f'{members:,} members · {online} online'
+    for theme, c in CHIP.items():
+        bg = '#1e1b1b' if theme == 'dark' else '#faf2f2'
+        btn = ('#ffb4a1', '#561f10') if theme == 'dark' else ('#8f4b39', '#ffffff')
+        bw = 16 + 18 + 8 + MED.layout('join', 14.72)[2] + 20
+        w = max(440, 24 + 64 + 16 + MED.layout(name, 22)[2] + 24 + bw + 24)
+        doc = Doc(w, 112, f'{name}: {sub}. join the discord server')
+        doc.defs.append('<clipPath id="ic"><path d="M' + 'L'.join(f'{24 + px * .64:.1f} {24 + py * .64:.1f}' for px, py in cookie) + 'Z"/></clipPath>')
+        doc.body.append(f'<rect width="{round(w)}" height="112" rx="28" fill="{bg}"/>')
+        doc.body.append(f'<image href="{icon}" x="24" y="24" width="64" height="64" clip-path="url(#ic)"/>')
+        doc.text(name, 104, 50, 22, MED, INK[theme])
+        doc.text(sub, 104, 74, 14, REG, c['fg'])
+        bx = w - 24 - bw
+        doc.body.append(f'<rect x="{bx:.1f}" y="36" width="{bw:.1f}" height="40" rx="20" fill="{btn[0]}"/>')
+        doc.icon('forum', bx + 16, 47, 18, btn[1])
+        doc.text('join', bx + 42, 61.2, 14.72, MED, btn[1])
+        doc.save('discord-card', theme)
+    print(f'discord card: {sub}')
+
+
 def counters():
+    try:
+        discord_card()
+    except Exception as e:  # keep the last card if Discord is down
+        print(f'discord card: skipped ({e})', file=sys.stderr)
     for key, value in live_counts().items():
         ic, label = COUNTERS[key]
         for theme, c in CHIP.items():

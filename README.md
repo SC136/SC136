@@ -59,9 +59,7 @@
 Anime, programming, memes, gaming.
 
 <p align="center">
-  <a href="https://discord.gg/UVWjuAh">
-    <img alt="Join the Annoyance & Ignorance Discord server" src="https://invidget.switchblade.xyz/UVWjuAh" />
-  </a>
+  <a href="https://discord.gg/UVWjuAh"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/m3/discord-card-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/m3/discord-card-light.svg"><img src="assets/m3/discord-card-dark.svg" alt="Annoyance &amp; Ignorance: join the Discord server"></picture></a>
 </p>
 
 <p>
