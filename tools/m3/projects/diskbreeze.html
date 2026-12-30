@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Source of diskbreeze.webp: a breeze lifts the ticked junk off a full disk, and the unticked game stays.
+     To redraw it, screenshot this page at 782x352. The wind is the breeze mark from the DiskBreeze logo. -->
+<html lang="en"><head><meta charset="utf-8"><title>DiskBreeze picture</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+body { margin: 0; position: relative; width: 782px; height: 352px; overflow: hidden; background: #0f5d57; color: #2c2f34; font-family: "Schibsted Grotesk", sans-serif; }
+svg { position: absolute; left: 0; top: 0; }
+.tile { position: absolute; display: grid; grid-template-columns: 34px auto; column-gap: 15px; align-items: center; padding: 11px 24px 12px 17px; border-radius: 20px; background: #fffaf3; box-shadow: 0 8px 0 #0b4a45; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); white-space: nowrap; }
+.tile b { display: block; font-size: 27px; font-weight: 600; line-height: 30px; letter-spacing: -.4px; }
+.tile small { display: block; font-size: 20px; font-weight: 500; line-height: 24px; color: #7d7468; }
+.tile i { width: 34px; height: 34px; border-radius: 9px; background: #1c867d url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><path d="M8 17.500l7 7L27 10.500" fill="none" stroke="white" stroke-width="4.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'); }
+.tile.off i { box-sizing: border-box; background: #fff; border: 3.500px solid #aaa195; }
+</style></head><body>
+<svg width="782" height="352" fill="none" stroke-linecap="round">
+  <g transform="translate(36 -281) scale(.98)" stroke="#1c867d" stroke-width="58">
+    <path d="M350 410H590C632 410 662 380 662 342C662 304 630 274 592 274C554 274 530 304 530 338"/>
+    <path d="M264 512H676C720 512 754 544 754 586C754 628 720 658 678 658C640 658 614 632 614 598"/>
+    <path d="M374 614H526"/>
+  </g>
+  <g stroke="#bfe4df" stroke-width="6"><path d="M264 72h22M278 98h12M304 172h26M314 198h16M494 268h20M484 294h32"/></g>
+  <circle cx="164" cy="175" r="128" fill="#0b4a45"/><circle cx="164" cy="166" r="128" fill="#fcf6ee"/>
+  <circle cx="164" cy="166" r="95" stroke="#ecdfcc" stroke-width="27"/>
+  <circle cx="164" cy="166" r="95" stroke="#dc4c45" stroke-width="27" pathLength="100" stroke-dasharray="91.500 100" transform="rotate(-82 164 166)"/>
+  <g fill="#2c2f34" text-anchor="middle"><text x="163" y="176" font-size="58" font-weight="700" letter-spacing="-2.500">94%</text><text x="164" y="204" font-size="23" font-weight="500" fill="#7d7468">full</text></g>
+</svg>
+<div class="tile" style="left:434px;top:64px;--r:-7deg"><i></i><span><b>node_modules</b><small>4.7 GB</small></span></div>
+<div class="tile" style="left:672px;top:106px;--r:8deg"><i></i><span><b>npm cache</b><small>2.9 GB</small></span></div>
+<div class="tile" style="left:468px;top:181px;--r:4deg"><i></i><span><b>windows.iso</b><small>6.6 GB</small></span></div>
+<div class="tile" style="left:664px;top:268px;--r:-8deg"><i></i><span><b>gradle caches</b><small>16.3 GB</small></span></div>
+<div class="tile off" style="left:262px;top:298px"><i></i><span><b>gta v</b><small>119 GB</small></span></div>
+</body></html>

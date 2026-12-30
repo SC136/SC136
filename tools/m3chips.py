@@ -115,6 +115,7 @@ CHIP = {'dark': dict(line='#4d4446', fg='#d0c3c5', accent='#ffb4a1'), 'light': d
 COUNTERS = {'visitors': ('visibility', 'visitors'), 'discord': ('forum', 'discord'), 'followers': ('group', 'followers')}
 # project cards in README order: file name, shape of the logo, name, languages, description (two lines at most).
 # Pictures are in tools/m3/projects: <name>.webp is 782x352, <name>-logo.webp is 156x156, and -dark/-light versions win.
+# A <name>.html next to a picture is its drawing, and the picture is a screenshot of it. The sidefind one comes from Sidefind itself.
 PROJECTS = [
     ('sidefind', 'soft6', 'Sidefind', 'typescript',
      'open-source music app directory for streaming, personal libraries and self-hosted collections'),
