@@ -1,4 +1,4 @@
-"""Draws the README's Material 3 buttons and chips into assets/m3, styled after sc.is-a.dev ("default" palette).
+"""Draws the README's Material 3 buttons, chips and cards into assets/m3, styled after sc.is-a.dev ("default" palette).
 
     python tools/m3chips.py            # everything
     python tools/m3chips.py counters   # only the live counter chips (what the scheduled workflow runs)
@@ -6,7 +6,7 @@
 Needs fonttools. Text is drawn as outlines because a README image cannot load fonts.
 Google Sans Flex: SIL OFL 1.1 (tools/m3/fonts/OFL.txt). Material Symbols: Apache 2.0.
 """
-import base64, json, os, re, sys, urllib.request
+import base64, json, os, re, sys, textwrap, urllib.request
 from xml.dom import minidom
 from xml.sax.saxutils import escape, quoteattr
 from fontTools.ttLib import TTFont
@@ -107,11 +107,24 @@ BUTTONS = [
     ('btn-discord', 'forum', 'sc136', {'dark': ('#3f447d', '#aeb4f4'), 'light': ('#b7bcfe', '#444a83')}),
 ]
 # .chip on the site: 32px, 8px radius, outline-variant border, 16px icon in primary.
-SETUP = [('desktop_windows', 'windows 11'), ('code', 'vs code'), ('laptop_windows', 'asus laptop'),
-         ('smartphone', 'samsung phone'), ('language', 'edge')]
+# Two images, so a phone wraps them instead of shrinking one long row.
+SETUP = [[('desktop_windows', 'windows 11'), ('rocket_launch', 'antigravity'), ('asterisk', 'claude code')],
+         [('laptop_windows', 'asus laptop'), ('smartphone', 'samsung phone'), ('language', 'edge')]]
 CHIP = {'dark': dict(line='#4d4446', fg='#d0c3c5', accent='#ffb4a1'), 'light': dict(line='#d0c3c5', fg='#4d4446', accent='#8f4b39')}
 # counter chips: icon, label, then the live value in primary (like "python 39%" on the site)
 COUNTERS = {'visitors': ('visibility', 'visitors'), 'discord': ('forum', 'discord'), 'followers': ('group', 'followers')}
+# project cards in README order: file name, shape of the logo, name, languages, description (two lines at most).
+# Pictures are in tools/m3/projects: <name>.webp is 782x352, <name>-logo.webp is 156x156, and -dark/-light versions win.
+PROJECTS = [
+    ('sidefind', 'soft6', 'Sidefind', 'typescript',
+     'open-source music app directory for streaming, personal libraries and self-hosted collections'),
+    ('diskbreeze', 'cookie12', 'DiskBreeze', 'rust · typescript',
+     "find out what's filling your disk, understand it in plain english, and clean only what you choose"),
+    ('quotation', 'sunny8', 'Quotation', 'typescript',
+     'a minimalist social network for sharing and discovering meaningful quotes'),
+    ('hayaimusic', 'flower8', 'HayaiMusic', 'typescript · kotlin',
+     'stream AI-generated tracks or build on the whole catalog with a REST API, on web and android'),
+]
 # section headings: the site's shape icon and a lowercase title. (bg, fg) of the shape per theme, brand-tinted like the site.
 HEADS = [
     ('head-projects', 'cookie12', 'deployed_code', "what i've made", {'dark': ('#2fa54f', '#00300f'), 'light': ('#008737', '#f7fff2')}),
@@ -168,16 +181,47 @@ def chip(doc, x, c, ic, label, value=''):
 
 
 def setup():
-    for theme, c in CHIP.items():
-        doc, x = Doc(0, 32, 'setup: ' + ', '.join(label for _, label in SETUP)), 0
-        for ic, label in SETUP:
-            x += chip(doc, x, c, ic, label) + 8
-        doc.w = x - 8
-        doc.save('setup', theme)
+    for n, row in enumerate(SETUP, 1):
+        for theme, c in CHIP.items():
+            doc, x = Doc(0, 32, 'setup: ' + ', '.join(label for _, label in row)), 0
+            for ic, label in row:
+                x += chip(doc, x, c, ic, label) + 8
+            doc.w = x - 4  # half a gap: the space between the two images is the other half
+            doc.save(f'setup-{n}', theme)
+
+
+def picture(name, theme):
+    """A project picture as a data URI, because a README image cannot load other files."""
+    path = os.path.join(RES, 'projects', f'{name}-{theme}.webp')
+    if not os.path.exists(path):
+        path = os.path.join(RES, 'projects', f'{name}.webp')
+    with open(path, 'rb') as f:
+        return 'data:image/webp;base64,' + base64.b64encode(f.read()).decode()
+
+
+def projects():
+    """The cards under "what i've made": a picture of the project, its logo cut into a shape, and what it is."""
+    with open(os.path.join(RES, 'shapes.json'), encoding='utf-8') as f:
+        shapes = json.load(f)
+    for name, shape, title, langs, desc in PROJECTS:
+        pts = 'L'.join(f'{20 + px * .52:.1f} {200 + py * .52:.1f}' for px, py in shapes[shape])
+        for theme, c in CHIP.items():
+            doc = Doc(407, 323, f'{title}: {desc}')  # the last 3px stay empty: GitHub strips vspace, and rows need the same 8px gap as columns
+            doc.defs.append('<clipPath id="pic"><rect x="8" y="8" width="391" height="176" rx="20"/></clipPath>'
+                            f'<clipPath id="logo"><path d="M{pts}Z"/></clipPath>')
+            doc.body.append(f'<rect width="407" height="320" rx="28" fill="{"#1e1b1b" if theme == "dark" else "#faf2f2"}"/>'
+                            f'<image href="{picture(name, theme)}" x="8" y="8" width="391" height="176" clip-path="url(#pic)"/>'
+                            f'<image href="{picture(name + "-logo", theme)}" x="20" y="200" width="52" height="52" clip-path="url(#logo)"/>')
+            doc.text(title, 86, 223, 22, MED, INK[theme])
+            doc.text(langs, 86, 245, 13.76, REG, c['fg'])
+            doc.icon('open_in_new', 363, 214, 24, c['fg'])
+            for i, line in enumerate(textwrap.wrap(desc, 58)):
+                doc.text(line, 20, 278 + 21 * i, 14.4, REG, c['fg'])
+            doc.save(f'proj-{name}', theme)
 
 
 def fetch(url):
-    headers = {'User-Agent': 'SC136-readme'}
+    headers ={'User-Agent': 'SC136-readme'}
     if url.startswith('https://api.github.com') and os.environ.get('GITHUB_TOKEN'):
         headers['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as r:
@@ -314,4 +358,5 @@ if __name__ == '__main__':
         buttons()
         setup()
         headings()
+        projects()
     counters()
